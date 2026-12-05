@@ -12,7 +12,7 @@ case class OneHundred(recordIndicator: Int, versionHeader: String, dateTime: Loc
 
 case class TwoHundred(recordIndicator: Int, nmi: String, nmiConfiguration: String, registerId: Option[String], nmiSuffix: String, mdmDataStreamingIdentifier: Option[String], meterSerialNumber: Option[String], uom: String, intervalLength: Int, nextScheduledReadDate: LocalDateTime) extends RecordType
 
-case class ThreeHundred(recordIndicator: Int, intervalDate: LocalDate, intervalValues: List[Int], qualityMethod: String, reasonCode: Option[String], reasonDescription: Option[String], updateDateTime: Option[LocalDateTime], msatsLoadDateTime: LocalDateTime) extends RecordType
+case class ThreeHundred(recordIndicator: Int, intervalDate: LocalDate, intervalValues: List[BigDecimal], qualityMethod: String, reasonCode: Option[String], reasonDescription: Option[String], updateDateTime: Option[LocalDateTime], msatsLoadDateTime: LocalDateTime) extends RecordType
 
 case class FourHundred(recordIndicator: Int, startInterval: Int, endInterval: Int, qualityMethod: String, resaonCode: Option[Int], reasonDescription: Option[String]) extends RecordType
 
@@ -25,17 +25,22 @@ object RecordType:
 
   private val yyyyMMddHHmm = DateTimeFormatter.ofPattern("yyyyMMddHHmm")
   private val yyyyMMddHHmmss = DateTimeFormatter.ofPattern("yyyyMMddHHmmss")
-  private val yyyyMM = DateTimeFormatter.BASIC_ISO_DATE
+  private val yyyyMMdd = DateTimeFormatter.BASIC_ISO_DATE
+
+  val MINS_IN_A_DAY = 1440
 
   private val validIntervals = List(5, 15, 30)
 
-  def fromHeadOfNEMLine(recordInd: String, row: List[String]) = recordInd match
+  def fromHeadOfNEMLine(recordInd: String, row: List[String])(twoHundredOpt: Option[TwoHundred]): Either[String, RecordType] = recordInd match
     case "100" => oneHundred(row)
     case "200" => twoHundred(row)
-    case "300" => threeHundred(row)
+    case "300" => twoHundredOpt match
+      case Some(twoHundred) => threeHundred(row)(twoHundred)
+      case _ => Left("300 record without a previous 200")
     case "400" => fourHundred(row)
     case "500" => fiveHundred(row)
-    case "900" => NineHundred
+    case "900" => Right(NineHundred)
+    case _ => Left("Invalid Record Indicator")
 
   private def oneHundred(line: List[String]): Either[String, OneHundred] = line match
     case List(_, verHeadRaw, dateTimeRaw, fromPRaw, toPRaw) =>
@@ -53,16 +58,18 @@ object RecordType:
       yield TwoHundred(200, nmi, nmiConfig, parseStringToOption(regIdRaw), nmiSuffix, parseStringToOption(mdmDataStreamingIdRaw), parseStringToOption(meterSNRaw), uom, intervalLength, nextSchedRead)
     case _ => Left("200 Record malformed")
 
-  private def threeHundred(line: List[String]) =
-    if line.size >= 8 then // TODO: also validate against interval minutes
+  private def threeHundred(line: List[String])(twoHundred: TwoHundred) =
+    val intervals = MINS_IN_A_DAY / twoHundred.intervalLength
+
+    if line.size == 7 + intervals then
       val (head, rest) = line.splitAt(2)
       val (mid, tail) = rest.splitAt(rest.length - 5)
 
       (head, tail) match
         case (List(_, intervalDateRaw), List(qualityMethod, reasonCodeRaw, reasonDescRaw, updateDateTimeRaw, msatsLoadDateTimeRaw)) =>
           for
-            intervalValues <- Try(mid.map(_.toInt)).toOption.toRight("300 Interval Values not valid numbers")
-            intervalDate <- Try(LocalDate.parse(intervalDateRaw, yyyyMM)).toOption.toRight("300 Interval Date not a valid Date")
+            intervalValues <- Try(mid.map(BigDecimal(_))).toOption.toRight("300 Interval Values not valid numbers")
+            intervalDate <- Try(LocalDate.parse(intervalDateRaw, yyyyMMdd)).toOption.toRight("300 Interval Date not a valid Date")
             updateDateTimeOpt <- toOptionalEither[String, String, LocalDateTime](parseStringToOption(updateDateTimeRaw))(str => Try(LocalDateTime.parse(str, yyyyMMddHHmmss)).toOption.toRight("300 Update Date Time not a valid Date Time"))
             msatsLoadDateTime <- Try(LocalDateTime.parse(msatsLoadDateTimeRaw, yyyyMMddHHmmss)).toOption.toRight("300 MSATS Load Date Time not a valid Date Time")
           yield ThreeHundred(300, intervalDate, intervalValues, qualityMethod, parseStringToOption(reasonCodeRaw), parseStringToOption(reasonDescRaw), updateDateTimeOpt, msatsLoadDateTime)
@@ -74,17 +81,13 @@ object RecordType:
       for
         startInt <- startingIntRaw.toIntOption.toRight("400 Starting Interval not a valid number")
         endInt <- endIntRaw.toIntOption.toRight("400 End Interval not a valid number")
-        reasonCodeOpt <- parseStringToOption(reasonCodeRaw).fold[Either[String, Option[Int]]](Right(None)) { s =>
-          s.toIntOption.toRight("400 Reason Code supplied but not a valid number").map(Some(_))
-        }
+        reasonCodeOpt <- toOptionalEither[String, String, Int](parseStringToOption(reasonCodeRaw))(_.toIntOption.toRight("400 Reason Code supplied but not a valid number"))
       yield FourHundred(400, startInt, endInt, qualityMethod, reasonCodeOpt, parseStringToOption(reasonDescRaw))
 
   private def fiveHundred(line: List[String]): Either[String, FiveHundred] = line match
     case List(_, transCodeRaw, retServiceOrderRaw, readDateTimeRaw, inReadRaw) =>
       for {
         transC <- Option.when[Char](transCodeRaw.length == 1)(transCodeRaw.head).toRight("500 TransCode not a valid char") // TODO: Have to check Appendix A for exhaustive list of Trans Codes
-        readDateTime: Option[LocalDateTime] <- parseStringToOption(readDateTimeRaw)
-          .fold[Either[String, Option[LocalDateTime]]](Right(None)): s =>
-          Try (LocalDateTime.parse(s, yyyyMMddHHmmss)).toEither.left.map(_ => "500 ReadDateTime not a valid DateTime").map(Some(_))
+        readDateTime <- toOptionalEither[String, String, LocalDateTime](parseStringToOption(readDateTimeRaw))(str => Try(LocalDateTime.parse(str, yyyyMMddHHmmss)).toOption.toRight("500 ReadDateTime not a valid DateTime"))
       } yield FiveHundred(500, transC, parseStringToOption(retServiceOrderRaw), readDateTime, parseStringToOption(inReadRaw))
     case _ => Left("500 Record malformed")
