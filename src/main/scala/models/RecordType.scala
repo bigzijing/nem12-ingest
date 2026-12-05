@@ -65,7 +65,7 @@ object RecordType:
       yield TwoHundred(200, nmi, nmiConfig, parseStringToOption(regIdRaw), nmiSuffix, parseStringToOption(mdmDataStreamingIdRaw), parseStringToOption(meterSNRaw), uom, intervalLength, nextSchedRead)
     case _ => Left("200 Record malformed")
 
-  private def threeHundred(line: List[String])(twoHundred: TwoHundred) =
+  private def threeHundred(line: List[String])(twoHundred: TwoHundred): Either[String, ThreeHundred] =
     val intervals = MINS_IN_A_DAY / twoHundred.intervalLength
 
     if line.size == 7 + intervals then
