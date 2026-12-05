@@ -4,6 +4,7 @@ import utils.Utils.{parseStringToOption, toOptionalEither}
 
 import java.time.{LocalDate, LocalDateTime}
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 import scala.util.Try
 
 sealed trait RecordType
@@ -12,7 +13,13 @@ case class OneHundred(recordIndicator: Int, versionHeader: String, dateTime: Loc
 
 case class TwoHundred(recordIndicator: Int, nmi: String, nmiConfiguration: String, registerId: Option[String], nmiSuffix: String, mdmDataStreamingIdentifier: Option[String], meterSerialNumber: Option[String], uom: String, intervalLength: Int, nextScheduledReadDate: LocalDateTime) extends RecordType
 
-case class ThreeHundred(recordIndicator: Int, intervalDate: LocalDate, intervalValues: List[BigDecimal], qualityMethod: String, reasonCode: Option[String], reasonDescription: Option[String], updateDateTime: Option[LocalDateTime], msatsLoadDateTime: LocalDateTime) extends RecordType
+case class ThreeHundred(recordIndicator: Int, intervalDate: LocalDate, intervalValues: List[BigDecimal], qualityMethod: String, reasonCode: Option[String], reasonDescription: Option[String], updateDateTime: Option[LocalDateTime], msatsLoadDateTime: LocalDateTime) extends RecordType {
+  def toMeterReadingWith(twoHundred: TwoHundred): List[MeterReading] =
+    val start = intervalDate.atStartOfDay()
+    intervalValues.zipWithIndex.map {
+      case (intVal, in) => MeterReading(UUID.randomUUID(), twoHundred.nmi, start.plusMinutes((in + 1) * twoHundred.intervalLength), intVal)
+    }
+}
 
 case class FourHundred(recordIndicator: Int, startInterval: Int, endInterval: Int, qualityMethod: String, resaonCode: Option[Int], reasonDescription: Option[String]) extends RecordType
 
@@ -83,6 +90,7 @@ object RecordType:
         endInt <- endIntRaw.toIntOption.toRight("400 End Interval not a valid number")
         reasonCodeOpt <- toOptionalEither[String, String, Int](parseStringToOption(reasonCodeRaw))(_.toIntOption.toRight("400 Reason Code supplied but not a valid number"))
       yield FourHundred(400, startInt, endInt, qualityMethod, reasonCodeOpt, parseStringToOption(reasonDescRaw))
+    case _ => Left("400 Record malformed")
 
   private def fiveHundred(line: List[String]): Either[String, FiveHundred] = line match
     case List(_, transCodeRaw, retServiceOrderRaw, readDateTimeRaw, inReadRaw) =>

@@ -1,13 +1,13 @@
-import models.{RecordType, TwoHundred, ThreeHundred}
+import models.{MeterReading, RecordType, ThreeHundred, TwoHundred}
 import utils.Utils.withRows
 
 @main def hello(file: String): Unit =
   println("Hello world!")
   println(msg)
 
-  val seed: (Option[TwoHundred], List[Either[String, RecordType]]) = (None, List.empty)
+  val seed: (Option[TwoHundred], List[Either[String, MeterReading]]) = (None, List.empty)
 
-  val res: Iterator[List[Either[String, RecordType]]] = withRows(file) { rows =>
+  val res: Iterator[List[Either[String, MeterReading]]] = withRows(file) { rows =>
     rows
       .scanLeft(seed) {
         case ((twoHundredOpt, acc), row) =>
@@ -16,7 +16,7 @@ import utils.Utils.withRows
             case recInd :: _ =>
               RecordType.fromHeadOfNEMLine(recInd, row)(twoHundredOpt) match
                 case Right(record) => process(record)(twoHundredOpt, acc)
-                case left => (None, acc appended left)
+                case Left(left) => (None, acc appended Left(left))
 
       }
       .drop(1)
@@ -25,8 +25,8 @@ import utils.Utils.withRows
 
 def msg = "I was compiled by Scala 3. :)"
 
-def process(recordType: RecordType)(context: Option[TwoHundred], acc: List[Either[String, RecordType]]): (Option[TwoHundred], List[Either[String, RecordType]]) =
+def process(recordType: RecordType)(context: Option[TwoHundred], acc: List[Either[String, MeterReading]]): (Option[TwoHundred], List[Either[String, MeterReading]]) =
   recordType match
     case t: TwoHundred => (Some(t), acc)
-    case t@ThreeHundred(recordIndicator, intervalDate, intervalValues, qualityMethod, reasonCode, reasonDescription, updateDateTime, msatsLoadDateTime) => (context, acc appended Right(t))
+    case t@ThreeHundred(recordIndicator, intervalDate, intervalValues, qualityMethod, reasonCode, reasonDescription, updateDateTime, msatsLoadDateTime) => (context, acc ++ t.toMeterReadingWith(context.get).map(Right(_)))
     case _ => (context, acc)
