@@ -7,36 +7,37 @@ import writer.ConsoleWriter
   println(msg)
 
   val seed: (Option[TwoHundred], Either[String, List[MeterReading]]) = (None, Right(List.empty))
+  val consoleWriter = new ConsoleWriter
 
-  val res: Iterator[Either[String, List[MeterReading]]] = withRows(file) { rows =>
-    rows
+  withRows(file) { rows =>
+    val res: Iterator[Either[String, List[MeterReading]]] = rows
       .scanLeft(seed) {
         case ((twoHundredOpt, _), row) =>
           row match
-            case Nil => (None, Left("Empty line"))
+            case Nil => (twoHundredOpt, Left("Empty line"))
             case recInd :: _ =>
               RecordType.fromHeadOfNEMLine(recInd, row)(twoHundredOpt) match
                 case Right(record) => process(record)(twoHundredOpt)
-                case Left(err) => (None, Left(err))
+                case Left(err) =>
+                  val next = if recInd == "200" then None else twoHundredOpt
+                  (next, Left(err))
 
       }
       .drop(1)
       .map(_._2)
+
+    res
+      .foreach {
+        case Left(err) => println(err)
+        case Right(meterReadings) => consoleWriter.writeMeterReadings(meterReadings)
+      }
   }
-
-  val consoleWriter = new ConsoleWriter
-
-  res
-    .foreach {
-      case Left(err) => println(err)
-      case Right(meterReadings) => consoleWriter.writePostgresStatementsFor(meterReadings)
-    }
 
 def msg = "I was compiled by Scala 3. :)"
 
-def process(recordType: RecordType)(context: Option[TwoHundred]): (Option[TwoHundred], Either[String, List[MeterReading]]) =
-  recordType match
-    case t: TwoHundred => (Some(t), Right(List.empty))
-    case t@ThreeHundred(recordIndicator, intervalDate, intervalValues, qualityMethod, reasonCode, reasonDescription, updateDateTime, msatsLoadDateTime) =>
-      (context, Right(t.toMeterReadingWith(context.get)))
-    case _ => (context, Right(List.empty))
+def process(recordType: RecordType)(contextOpt: Option[TwoHundred]): (Option[TwoHundred], Either[String, List[MeterReading]]) =
+  (recordType, contextOpt) match
+    case (t: TwoHundred, _) => (Some(t), Right(List.empty))
+    case (t: ThreeHundred, Some(context)) =>
+      (contextOpt, Right(t.toMeterReadingWith(context)))
+    case _ => (contextOpt, Right(List.empty))

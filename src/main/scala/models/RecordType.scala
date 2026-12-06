@@ -13,7 +13,7 @@ case class OneHundred(recordIndicator: Int, versionHeader: String, dateTime: Loc
 
 case class TwoHundred(recordIndicator: Int, nmi: String, nmiConfiguration: String, registerId: Option[String], nmiSuffix: String, mdmDataStreamingIdentifier: Option[String], meterSerialNumber: Option[String], uom: String, intervalLength: Int, nextScheduledReadDate: LocalDateTime) extends RecordType
 
-case class ThreeHundred(recordIndicator: Int, intervalDate: LocalDate, intervalValues: List[BigDecimal], qualityMethod: String, reasonCode: Option[String], reasonDescription: Option[String], updateDateTime: Option[LocalDateTime], msatsLoadDateTime: LocalDateTime) extends RecordType {
+case class ThreeHundred(recordIndicator: Int, intervalDate: LocalDate, intervalValues: List[BigDecimal], qualityMethod: String, reasonCode: Option[String], reasonDescription: Option[String], updateDateTime: Option[LocalDateTime], msatsLoadDateTime: Option[LocalDateTime]) extends RecordType {
   def toMeterReadingWith(twoHundred: TwoHundred): List[MeterReading] =
     val start = intervalDate.atStartOfDay()
     intervalValues.zipWithIndex.map {
@@ -78,8 +78,8 @@ object RecordType:
             intervalValues <- Try(mid.map(BigDecimal(_))).toOption.toRight("300 Interval Values not valid numbers")
             intervalDate <- Try(LocalDate.parse(intervalDateRaw, yyyyMMdd)).toOption.toRight("300 Interval Date not a valid Date")
             updateDateTimeOpt <- toOptionalEither[String, String, LocalDateTime](parseStringToOption(updateDateTimeRaw))(str => Try(LocalDateTime.parse(str, yyyyMMddHHmmss)).toOption.toRight("300 Update Date Time not a valid Date Time"))
-            msatsLoadDateTime <- Try(LocalDateTime.parse(msatsLoadDateTimeRaw, yyyyMMddHHmmss)).toOption.toRight("300 MSATS Load Date Time not a valid Date Time")
-          yield ThreeHundred(300, intervalDate, intervalValues, qualityMethod, parseStringToOption(reasonCodeRaw), parseStringToOption(reasonDescRaw), updateDateTimeOpt, msatsLoadDateTime)
+            msatsLoadDateTimeOpt <- toOptionalEither[String, String, LocalDateTime](parseStringToOption(msatsLoadDateTimeRaw))(str => Try(LocalDateTime.parse(msatsLoadDateTimeRaw, yyyyMMddHHmmss)).toOption.toRight("300 MSATS Load Date Time not a valid Date Time"))
+          yield ThreeHundred(300, intervalDate, intervalValues, qualityMethod, parseStringToOption(reasonCodeRaw), parseStringToOption(reasonDescRaw), updateDateTimeOpt, msatsLoadDateTimeOpt)
         case _ => Left("300 Record malformed")
     else Left("300 Record malformed (not enough comma-separated values)")
 

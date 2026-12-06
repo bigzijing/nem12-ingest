@@ -1,7 +1,8 @@
 package writer
 
+import utils.PostgresRenderer
+
 class ConsoleWriter extends MeterReadingWriter {
 
-  def write(meterReadings: String): Unit =
-    println(meterReadings)
+  def writeMeterReadings(meterReadings: Seq[models.MeterReading]): Unit = println(PostgresRenderer.render(meterReadings))
 }

@@ -18,5 +18,6 @@ object Utils {
     opt.fold[Either[E, Option[B]]](Right(None)) { elem =>
       f(elem).map(Some(_))
     }
+    
 
 }
