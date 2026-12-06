@@ -1,12 +1,13 @@
 import models.{MeterReading, RecordType, ThreeHundred, TwoHundred}
 import utils.Utils.withRows
-import writer.ConsoleWriter
+import writer.{ConsoleWriter, SqlFileWriter}
 
-@main def hello(file: String): Unit =
+import scala.util.Using
+
+@main def hello(input: String, output: String): Unit =
   val seed: (Option[TwoHundred], Either[String, List[MeterReading]]) = (None, Right(List.empty))
-  val consoleWriter = new ConsoleWriter
 
-  withRows(file) { rows =>
+  withRows(input) { rows =>
     val res: Iterator[Either[String, List[MeterReading]]] = rows
       .scanLeft(seed) {
         case ((twoHundredOpt, _), row) =>
@@ -23,11 +24,14 @@ import writer.ConsoleWriter
       .drop(1)
       .map(_._2)
 
-    res
-      .foreach {
-        case Left(err) => println(err)
-        case Right(meterReadings) => consoleWriter.writeMeterReadings(meterReadings)
-      }
+
+    Using.resource(new SqlFileWriter(output)) { w =>
+      res
+        .foreach {
+          case Left(err) => println(err)
+          case Right(meterReadings) => w.writeMeterReadings(meterReadings)
+        }
+    }
   }
 
 def process(recordType: RecordType)(contextOpt: Option[TwoHundred]): (Option[TwoHundred], Either[String, List[MeterReading]]) =
