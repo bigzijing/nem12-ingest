@@ -3,9 +3,6 @@ import utils.Utils.withRows
 import writer.ConsoleWriter
 
 @main def hello(file: String): Unit =
-  println("Hello world!")
-  println(msg)
-
   val seed: (Option[TwoHundred], Either[String, List[MeterReading]]) = (None, Right(List.empty))
   val consoleWriter = new ConsoleWriter
 
@@ -32,8 +29,6 @@ import writer.ConsoleWriter
         case Right(meterReadings) => consoleWriter.writeMeterReadings(meterReadings)
       }
   }
-
-def msg = "I was compiled by Scala 3. :)"
 
 def process(recordType: RecordType)(contextOpt: Option[TwoHundred]): (Option[TwoHundred], Either[String, List[MeterReading]]) =
   (recordType, contextOpt) match
