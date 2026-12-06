@@ -6,9 +6,9 @@ import java.time.format.DateTimeFormatter
 
 object PostgresRenderer:
   private val TsFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
-  
+
   def render(readings: Seq[MeterReading]): String =
-    if readings.size <= 0 then ""
+    if readings.isEmpty then ""
     else
       val values = readings
         .map(m => s"('${m.nmi}', '${TsFmt.format(m.timestamp)}', ${m.consumption.bigDecimal.toPlainString})")
