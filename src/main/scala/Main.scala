@@ -21,21 +21,22 @@ private val seed: (Option[TwoHundred], Emitted) = (None, Right(List.empty))
 
 def getReadingsFor(rows: Iterator[List[String]]): Iterator[Emitted] =
   rows
+    .zip(Iterator.iterate(1L)(_ + 1))
     .scanLeft(seed) {
-      case ((twoHundredOpt, _), row) => parseRow(twoHundredOpt, row)
+      case ((twoHundredOpt, _), (row, lineNo)) => parseRow(twoHundredOpt, row, lineNo)
     }
     .drop(1)
     .map(_._2)
 
-private def parseRow(twoHundredOpt: Option[TwoHundred], row: List[String]): (Option[TwoHundred], Emitted) =
+private def parseRow(twoHundredOpt: Option[TwoHundred], row: List[String], lineNumber: Long): (Option[TwoHundred], Emitted) =
   row match
-    case Nil => (twoHundredOpt, Left("Empty line"))
+    case Nil => (twoHundredOpt, Left(s"Line $lineNumber: Empty line"))
     case recInd :: _ =>
       RecordType.fromHeadOfNEMLine(recInd, row)(twoHundredOpt) match
         case Right(record) => process(record, twoHundredOpt)
         case Left(err) =>
           val next = if recInd == "200" then None else twoHundredOpt
-          (next, Left(err))
+          (next, Left(s"Line $lineNumber: $err"))
 
 private def process(recordType: RecordType, contextOpt: Option[TwoHundred]): (Option[TwoHundred], Emitted) =
   (recordType, contextOpt) match
