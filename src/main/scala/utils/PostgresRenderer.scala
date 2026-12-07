@@ -11,10 +11,10 @@ object PostgresRenderer:
     if readings.isEmpty then ""
     else
       val values = readings
-        .map(m => s"('${m.nmi}', '${TsFmt.format(m.timestamp)}', ${m.consumption.bigDecimal.toPlainString})")
+        .map(m => s"  ('${m.nmi}', '${TsFmt.format(m.timestamp)}', ${m.consumption.bigDecimal.toPlainString})")
         .mkString(",\n")
 
-      s"""INSERT INTO meter_readings (nmi, timestamp, consumption) VALUES
-         |  $values;
+      s"""INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
+         |$values;
          |""".stripMargin
 

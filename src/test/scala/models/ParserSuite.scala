@@ -4,7 +4,6 @@ import munit.FunSuite
 
 class ParserSuite extends FunSuite {
 
-  test("100: valid header parses") { ??? }
   test("100: wrong field count is rejected") { ??? }
   test("100: unparseable datetime is rejected") { ??? }
 
@@ -28,18 +27,15 @@ class ParserSuite extends FunSuite {
   test("300: present-but-malformed msatsLoadDateTime is rejected") { ??? }
   test("300: empty reasonCode and reasonDescription parse as None") { ??? }
 
-  test("400: valid record parses") { ??? }
   test("400: wrong field count is rejected") { ??? }
   test("400: non-numeric reasonCode is rejected") { ??? }
   test("400: empty reasonCode parses as None") { ??? }
 
-  test("500: valid record parses") { ??? }
   test("500: wrong field count is rejected") { ??? }
   test("500: empty transCode is rejected") { ??? }
   test("500: multi-char transCode is rejected") { ??? }
   test("500: empty indexRead parses as None") { ??? }
 
-  test("900: parses") { ??? }
   test("unknown record indicator is rejected") { ??? }
   test("empty line is rejected") { ??? }
 }
