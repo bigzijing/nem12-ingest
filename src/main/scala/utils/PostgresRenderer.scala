@@ -15,6 +15,7 @@ object PostgresRenderer:
         .mkString(",\n")
 
       s"""INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
-         |$values;
+         |$values
+         |ON CONFLICT ("nmi", "timestamp") DO UPDATE SET "consumption" = EXCLUDED."consumption";
          |""".stripMargin
 

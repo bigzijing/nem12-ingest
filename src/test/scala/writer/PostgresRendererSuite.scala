@@ -29,7 +29,8 @@ class PostgresRendererSuite extends FunSuite {
     val expected =
       """INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
         |  ('NEM120119', '2026-10-27 00:30:00', 0.461),
-        |  ('NEM120119', '2026-06-28 03:00:00', 0.810);
+        |  ('NEM120119', '2026-06-28 03:00:00', 0.810)
+        |ON CONFLICT ("nmi", "timestamp") DO UPDATE SET "consumption" = EXCLUDED."consumption";
         |""".stripMargin
 
     assertNoDiff(PostgresRenderer.render(twoReadings), expected)

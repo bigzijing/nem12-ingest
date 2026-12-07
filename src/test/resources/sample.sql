@@ -46,7 +46,8 @@ INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201009', '2005-03-01 22:30:00', 0.587),
   ('NEM1201009', '2005-03-01 23:00:00', 0.657),
   ('NEM1201009', '2005-03-01 23:30:00', 0.345),
-  ('NEM1201009', '2005-03-02 00:00:00', 0.231);
+  ('NEM1201009', '2005-03-02 00:00:00', 0.231)
+ON CONFLICT ("nmi", "timestamp") DO UPDATE SET "consumption" = EXCLUDED."consumption";
 
 INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201009', '2005-03-02 00:30:00', 0),
@@ -96,7 +97,8 @@ INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201009', '2005-03-02 22:30:00', 0.543),
   ('NEM1201009', '2005-03-02 23:00:00', 0.599),
   ('NEM1201009', '2005-03-02 23:30:00', 0.432),
-  ('NEM1201009', '2005-03-03 00:00:00', 0.432);
+  ('NEM1201009', '2005-03-03 00:00:00', 0.432)
+ON CONFLICT ("nmi", "timestamp") DO UPDATE SET "consumption" = EXCLUDED."consumption";
 
 INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201009', '2005-03-03 00:30:00', 0),
@@ -146,7 +148,8 @@ INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201009', '2005-03-03 22:30:00', 0.570),
   ('NEM1201009', '2005-03-03 23:00:00', 0.600),
   ('NEM1201009', '2005-03-03 23:30:00', 0.289),
-  ('NEM1201009', '2005-03-04 00:00:00', 0.321);
+  ('NEM1201009', '2005-03-04 00:00:00', 0.321)
+ON CONFLICT ("nmi", "timestamp") DO UPDATE SET "consumption" = EXCLUDED."consumption";
 
 INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201009', '2005-03-04 00:30:00', 0),
@@ -196,7 +199,8 @@ INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201009', '2005-03-04 22:30:00', 0.674),
   ('NEM1201009', '2005-03-04 23:00:00', 0.799),
   ('NEM1201009', '2005-03-04 23:30:00', 0.232),
-  ('NEM1201009', '2005-03-05 00:00:00', 0.612);
+  ('NEM1201009', '2005-03-05 00:00:00', 0.612)
+ON CONFLICT ("nmi", "timestamp") DO UPDATE SET "consumption" = EXCLUDED."consumption";
 
 INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201010', '2005-03-01 00:30:00', 0),
@@ -246,7 +250,8 @@ INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201010', '2005-03-01 22:30:00', 0.543),
   ('NEM1201010', '2005-03-01 23:00:00', 0.786),
   ('NEM1201010', '2005-03-01 23:30:00', 0.430),
-  ('NEM1201010', '2005-03-02 00:00:00', 0.432);
+  ('NEM1201010', '2005-03-02 00:00:00', 0.432)
+ON CONFLICT ("nmi", "timestamp") DO UPDATE SET "consumption" = EXCLUDED."consumption";
 
 INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201010', '2005-03-02 00:30:00', 0),
@@ -296,7 +301,8 @@ INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201010', '2005-03-02 22:30:00', 0.670),
   ('NEM1201010', '2005-03-02 23:00:00', 0.432),
   ('NEM1201010', '2005-03-02 23:30:00', 0.415),
-  ('NEM1201010', '2005-03-03 00:00:00', 0.220);
+  ('NEM1201010', '2005-03-03 00:00:00', 0.220)
+ON CONFLICT ("nmi", "timestamp") DO UPDATE SET "consumption" = EXCLUDED."consumption";
 
 INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201010', '2005-03-03 00:30:00', 0),
@@ -346,7 +352,8 @@ INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201010', '2005-03-03 22:30:00', 0.674),
   ('NEM1201010', '2005-03-03 23:00:00', 0.799),
   ('NEM1201010', '2005-03-03 23:30:00', 0.232),
-  ('NEM1201010', '2005-03-04 00:00:00', 0.610);
+  ('NEM1201010', '2005-03-04 00:00:00', 0.610)
+ON CONFLICT ("nmi", "timestamp") DO UPDATE SET "consumption" = EXCLUDED."consumption";
 
 INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201010', '2005-03-04 00:30:00', 0),
@@ -396,5 +403,6 @@ INSERT INTO meter_readings ("nmi", "timestamp", "consumption") VALUES
   ('NEM1201010', '2005-03-04 22:30:00', 0.707),
   ('NEM1201010', '2005-03-04 23:00:00', 0.670),
   ('NEM1201010', '2005-03-04 23:30:00', 0.290),
-  ('NEM1201010', '2005-03-05 00:00:00', 0.355);
+  ('NEM1201010', '2005-03-05 00:00:00', 0.355)
+ON CONFLICT ("nmi", "timestamp") DO UPDATE SET "consumption" = EXCLUDED."consumption";
 
