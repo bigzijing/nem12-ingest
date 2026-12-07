@@ -11,9 +11,9 @@ sealed trait RecordType
 
 case class OneHundred(recordIndicator: Int, versionHeader: String, dateTime: LocalDateTime, fromParticipant: String, toParticipant: String) extends RecordType
 
-case class TwoHundred(recordIndicator: Int, nmi: String, nmiConfiguration: String, registerId: Option[String], nmiSuffix: String, mdmDataStreamingIdentifier: Option[String], meterSerialNumber: Option[String], uom: String, intervalLength: Int, nextScheduledReadDate: LocalDateTime) extends RecordType
+case class TwoHundred(recordIndicator: Int, nmi: String, nmiConfiguration: String, registerId: Option[String], nmiSuffix: String, mdmDataStreamingIdentifier: Option[String], meterSerialNumber: Option[String], uom: String, intervalLength: Int, nextScheduledReadDate: Option[LocalDate]) extends RecordType
 
-case class ThreeHundred(recordIndicator: Int, intervalDate: LocalDate, intervalValues: List[BigDecimal], qualityMethod: String, reasonCode: Option[String], reasonDescription: Option[String], updateDateTime: Option[LocalDateTime], msatsLoadDateTime: Option[LocalDateTime]) extends RecordType {
+case class ThreeHundred(recordIndicator: Int, intervalDate: LocalDate, intervalValues: List[BigDecimal], qualityMethod: String, reasonCode: Option[Int], reasonDescription: Option[String], updateDateTime: Option[LocalDateTime], msatsLoadDateTime: Option[LocalDateTime]) extends RecordType {
   def toMeterReadingWith(twoHundred: TwoHundred): List[MeterReading] =
     val start = intervalDate.atStartOfDay()
     intervalValues.zipWithIndex.map {
@@ -21,7 +21,7 @@ case class ThreeHundred(recordIndicator: Int, intervalDate: LocalDate, intervalV
     }
 }
 
-case class FourHundred(recordIndicator: Int, startInterval: Int, endInterval: Int, qualityMethod: String, resaonCode: Option[Int], reasonDescription: Option[String]) extends RecordType
+case class FourHundred(recordIndicator: Int, startInterval: Int, endInterval: Int, qualityMethod: String, reasonCode: Option[Int], reasonDescription: Option[String]) extends RecordType
 
 case class FiveHundred(recordIndicator: Int, transCode: Char, retServiceOrder: Option[String], readDateTime: Option[LocalDateTime], indexRead: Option[String]) extends RecordType
 
@@ -62,7 +62,7 @@ object RecordType:
       for
         intervalLen <- intervalLengthRaw.toIntOption.toRight("200 Interval Length not a valid number")
         intervalLength <- if validIntervals.contains(intervalLen) then Right(intervalLen) else Left("200 Interval Length not a valid interval length")
-        nextSchedRead <- Try(LocalDate.parse(nextSchedReadDateRaw, DateTimeFormatter.BASIC_ISO_DATE).atStartOfDay()).toOption.toRight("200 Date not a valid date")
+        nextSchedRead <- toOptionalEither[String, String, LocalDate](parseStringToOption(nextSchedReadDateRaw))(str => Try(LocalDate.parse(str, yyyyMMdd)).toOption.toRight("200 NextScheduledReadDate not a valid date"))
       yield TwoHundred(200, nmi, nmiConfig, parseStringToOption(regIdRaw), nmiSuffix, parseStringToOption(mdmDataStreamingIdRaw), parseStringToOption(meterSNRaw), uom, intervalLength, nextSchedRead)
     case _ => Left("200 Record malformed")
 
@@ -76,11 +76,13 @@ object RecordType:
       (head, tail) match
         case (List(_, intervalDateRaw), List(qualityMethod, reasonCodeRaw, reasonDescRaw, updateDateTimeRaw, msatsLoadDateTimeRaw)) =>
           for
-            intervalValues <- Try(mid.map(BigDecimal(_))).toOption.toRight("300 Interval Values not valid numbers")
+            parsed <- Try(mid.map(BigDecimal(_))).toOption.toRight("300 Interval Values not valid numbers")
+            intervalValues <- Either.cond(parsed.forall(_ >= 0), parsed, "300 Interval Values must not be negative")
             intervalDate <- Try(LocalDate.parse(intervalDateRaw, yyyyMMdd)).toOption.toRight("300 Interval Date not a valid Date")
             updateDateTimeOpt <- toOptionalEither[String, String, LocalDateTime](parseStringToOption(updateDateTimeRaw))(str => Try(LocalDateTime.parse(str, yyyyMMddHHmmss)).toOption.toRight("300 Update Date Time not a valid Date Time"))
-            msatsLoadDateTimeOpt <- toOptionalEither[String, String, LocalDateTime](parseStringToOption(msatsLoadDateTimeRaw))(str => Try(LocalDateTime.parse(msatsLoadDateTimeRaw, yyyyMMddHHmmss)).toOption.toRight("300 MSATS Load Date Time not a valid Date Time"))
-          yield ThreeHundred(300, intervalDate, intervalValues, qualityMethod, parseStringToOption(reasonCodeRaw), parseStringToOption(reasonDescRaw), updateDateTimeOpt, msatsLoadDateTimeOpt)
+            msatsLoadDateTimeOpt <- toOptionalEither[String, String, LocalDateTime](parseStringToOption(msatsLoadDateTimeRaw))(str => Try(LocalDateTime.parse(str, yyyyMMddHHmmss)).toOption.toRight("300 MSATS Load Date Time not a valid Date Time"))
+            reasonCodeOpt <- toOptionalEither[String, String, Int](parseStringToOption(reasonCodeRaw))(_.toIntOption.toRight("400 Reason Code supplied but not a valid number"))
+          yield ThreeHundred(300, intervalDate, intervalValues, qualityMethod, reasonCodeOpt, parseStringToOption(reasonDescRaw), updateDateTimeOpt, msatsLoadDateTimeOpt)
         case _ => Left("300 Record malformed")
     else Left("300 Record malformed (not enough comma-separated values)")
 

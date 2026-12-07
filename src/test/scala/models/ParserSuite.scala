@@ -86,9 +86,9 @@ class ParserSuite extends FunSuite {
     assertEquals(r.updateDateTime, Some(LocalDateTime.parse("2005-03-10T12:10:04")))
   }
 
-  test("300: negative interval value is accepted") {
-    val r = get300(makeDummy300StrWith(48).replaceFirst("0\\.001", "-0.500"), Some(valid200Parsed))
-    assertEquals(r.intervalValues.head, BigDecimal("-0.500"))
+  test("300: negative interval value is not accepted") {
+    val r = parse(makeDummy300StrWith(48).replaceFirst("0\\.001", "-0.500"), Some(valid200Parsed))
+    assert(r.isLeft)
   }
 
 }
