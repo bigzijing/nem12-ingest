@@ -8,16 +8,23 @@ type Emitted = Either[String, List[MeterReading]]
 
 private val seed: (Option[TwoHundred], Emitted) = (None, Right(List.empty))
 
-@main def run(input: String, output: String): Unit =
+@main def run(input: String, output: String, errorCap: Long = 20): Unit =
 
-  withRows(input) { rows =>
+  val summary = withRows(input) { rows =>
     Using.resource(new SqlFileWriter(output)) { writer =>
-      getReadingsFor(rows).foreach {
-        case Left(err) => Console.err.println(err)
-        case Right(rs) => writer.writeMeterReadings(rs)
+      getReadingsFor(rows).foldLeft(Summary(0L, 0L)) {
+        case (acc, Left(err)) =>
+          if acc.errors <= errorCap then Console.err.println(err)
+          acc.copy(errors = acc.errors + 1)
+        case (acc, Right(rs)) =>
+          writer.writeMeterReadings(rs)
+          acc.copy(readings = acc.readings + rs.size)
       }
     }
   }
+
+  Console.err.println(s"${summary.readings} readings written, ${summary.errors} lines skipped")
+  if summary.errors > 0 then sys.exit(1)
 
 def getReadingsFor(rows: Iterator[List[String]]): Iterator[Emitted] =
   rows
@@ -44,3 +51,5 @@ private def process(recordType: RecordType, contextOpt: Option[TwoHundred]): (Op
     case (t: ThreeHundred, Some(context)) =>
       (contextOpt, Right(t.toMeterReadingWith(context)))
     case _ => (contextOpt, Right(List.empty))
+
+final case class Summary(readings: Long, errors: Long)
