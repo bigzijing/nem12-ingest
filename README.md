@@ -1,4 +1,4 @@
-# NEM12 => meter_readings
+`# NEM12 => meter_readings
 
 Reads a NEM12 interval-meter file and writes SQL `INSERT` statements for the `meter_readings` table of this schema:
 
@@ -38,7 +38,18 @@ For example:
 sbt "run src/test/resources/sample.csv out.sql"
 ```
 
-SQL goes to the output file, while parse errors are printed to stderr.
+SQL goes to the output file, while errors and run summary are printed to stderr.
+
+The first line is checked for a 100 record indicating NEM12. If it is not, the program exits without writing anything.
+
+As the program is built with a huge file size in mind, only the first 20 parse errors are printed. The summary still
+prints a count of total errors.
+
+### Exit codes and meanings
+
+- 0 - parsed cleanly
+- 1 - finished, but some lines were skipped
+- 2 - empty file or not a NEM12 file
 
 ## Handling large files
 
@@ -87,3 +98,11 @@ wrong meter. This means all `300` records following a malformed `200` would also
 ```
 sbt test
 ```
+
+## Known gaps
+
+**No truncation check.** The program does not verify that the input ends with a `900` record, so an incomplete NEM12
+file is accepted and parsed without any errors.
+
+**All errors are treated the same.** They're plain strings with no error-handling to mark ones that are fatal, except
+the non-NEM12 file check is handled separately at the entry point rather than through the error channel.`

@@ -21,7 +21,7 @@ class MainSuite extends FunSuite:
 
   private val tempOut = FunFixture[Path](
     setup = _ => Files.createTempFile("nem12-e2e-test", ".sql"),
-    teardown = Files.deleteIfExists
+    teardown = Files.deleteIfExists(_): Unit
   )
 
   test("a non-NEM12 header is rejected") {
