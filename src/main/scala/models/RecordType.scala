@@ -46,7 +46,8 @@ object RecordType:
       case _ => Left("300 record without a previous 200")
     case "400" => fourHundred(row)
     case "500" => fiveHundred(row)
-    case "900" => Right(NineHundred)
+    case "900" if row.tail.isEmpty => Right(NineHundred)
+    case "900" => Left("900 record should not have any trailing fields")
     case _ => Left("Invalid Record Indicator")
 
   private def oneHundred(line: List[String]): Either[String, OneHundred] = line match
