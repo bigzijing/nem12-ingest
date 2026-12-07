@@ -8,11 +8,11 @@ import java.time.{LocalDate, LocalDateTime}
 class MeterReadingFanOutSuite extends FunSuite {
 
   val frozenDate: LocalDate = LocalDate.parse("2026-10-27")
-  val test200 = TwoHundred(200, "NEM200_TEST", "NEM200_TEST_CONFIG", None, "NEM200_TEST_SUFFIX", None, None, "NEM200_TEST_UOM", 15, Some(frozenDate))
+  val test200 = TwoHundred("NEM200_TEST", "NEM200_TEST_CONFIG", None, "NEM200_TEST_SUFFIX", None, None, "NEM200_TEST_UOM", 15, Some(frozenDate))
   val test300String = "300,20050304,0,0,0,0,0,0,0,0,0,0,0,0,0.461,0.415,0.778,0.940,1.191,1.345,1.390,1.222,1.134,1.207,0.877,1.655,1.099,1.625,1.010,0.950,1.255,0.635,0.956,0.880,0.660,0.810,0.878,0.778,0.643,0.838,0.812,0.490,0.598,0.811,0.572,0.417,0.707,0.670,0.290,0.355,A,,,20050310121004,"
 
   def make300(values: List[BigDecimal])(intervalDate: LocalDate = frozenDate): ThreeHundred =
-    ThreeHundred(300, intervalDate, values, "NEM300_TEST_QM", None, None, None, None)
+    ThreeHundred(intervalDate, values, "NEM300_TEST_QM", None, None, None, None)
 
   test("a 300 without a 200 context is always a left") {
     assert(RecordType.fromHeadOfNEMLine("300", test300String.split(",").toList)(None).isLeft)
