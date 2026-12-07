@@ -30,7 +30,6 @@ class ParserSuite extends FunSuite {
       case Right(threeHundred: ThreeHundred) => threeHundred
       case other => fail(s"expected 300 record, got $other")
 
-
   List("100", "200", "300", "400", "500", "900", "950", "NaN", "")
     .foreach { ind =>
       test(s"malformed indicator $ind yields a Left and doesn't throw") {

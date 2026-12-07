@@ -24,6 +24,12 @@ class MainSuite extends FunSuite:
     teardown = Files.deleteIfExists
   )
 
+  test("a non-NEM12 header is rejected") {
+    assert(validateIsNem12(splitByComma("200,NEM1201009,E1E2,1,E1,N1,01009,kWh,30,20050610")).isLeft)
+    assert(validateIsNem12(splitByComma("100,NEM13,200506081149,UNITEDDP,NEMMCO")).isLeft)
+    assertEquals(validateIsNem12(splitByComma("100,NEM12,200506081149,UNITEDDP,NEMMCO")), Right(()))
+  }
+
   test("provided sample.csv provides 384 readings") {
     withRows("src/test/resources/sample.csv") { rows =>
       val out = getReadingsFor(rows).toList
