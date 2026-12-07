@@ -3,7 +3,7 @@ package models
 import models.{RecordType, ThreeHundred, TwoHundred}
 import munit.FunSuite
 
-import java.time.{LocalDate, LocalDateTime}
+import java.time.LocalDate
 
 class MeterReadingFanOutSuite extends FunSuite {
 

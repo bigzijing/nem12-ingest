@@ -5,7 +5,6 @@ import munit.FunSuite
 import utils.PostgresRenderer
 
 import java.time.LocalDateTime
-import java.util.UUID
 
 class PostgresRendererSuite extends FunSuite {
 

@@ -8,5 +8,21 @@ lazy val root = project
 
     scalaVersion := scala3Version,
 
-    libraryDependencies += "org.scalameta" %% "munit" % "1.3.6" % Test
+    libraryDependencies += "org.scalameta" %% "munit" % "1.3.6" % Test,
+
+    // Forked JVMs with a deliberately small heap. The brief asks for very large
+    // files; capping the heap turns that from a claim into something the test
+    // suite demonstrates.
+    run / fork := true,
+    Test / fork := true,
+    run / javaOptions += "-Xmx256m",
+    Test / javaOptions += "-Xmx256m",
+
+    scalacOptions ++= Seq(
+      "-deprecation",
+      "-feature",
+      "-unchecked",
+      "-Wunused:all",
+      "-Wvalue-discard"
+    )
   )
