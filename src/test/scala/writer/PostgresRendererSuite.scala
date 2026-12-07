@@ -10,7 +10,7 @@ import java.util.UUID
 class PostgresRendererSuite extends FunSuite {
 
   private def reading(timestampStr: String, consumptionStr: String): MeterReading =
-    MeterReading(UUID.randomUUID(), "NEM120119", LocalDateTime.parse(timestampStr), BigDecimal(consumptionStr))
+    MeterReading("NEM120119", LocalDateTime.parse(timestampStr), BigDecimal(consumptionStr))
 
   private val frozenDate1 = "2026-10-27T00:30"
   private val frozenDate2 = "2026-06-28T03:00"

@@ -17,7 +17,7 @@ case class ThreeHundred(intervalDate: LocalDate, intervalValues: List[BigDecimal
   def toMeterReadingWith(twoHundred: TwoHundred): List[MeterReading] =
     val start = intervalDate.atStartOfDay()
     intervalValues.zipWithIndex.map {
-      case (intVal, in) => MeterReading(UUID.randomUUID(), twoHundred.nmi, start.plusMinutes((in + 1) * twoHundred.intervalLength), intVal)
+      case (intVal, in) => MeterReading(twoHundred.nmi, start.plusMinutes((in + 1) * twoHundred.intervalLength), intVal)
     }
 }
 
